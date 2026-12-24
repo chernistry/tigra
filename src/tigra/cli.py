@@ -43,13 +43,16 @@ def _build(args: argparse.Namespace) -> int:
     try:
         aliases = read_aliases(args.aliases) if args.aliases else None
         with Export(args.export) as export:
-            con = duckdb.connect(str(args.db) if args.db else ":memory:")
+            try:
+                con = duckdb.connect(str(args.db) if args.db else ":memory:")
+            except duckdb.IOException:
+                return _fail(f"cannot create the database {args.db}; check that its folder exists and is writable.")
             try:
                 load_export(con, export, aliases=aliases)
                 model = build_model(con, seed=args.seed)
             finally:
                 con.close()
-    except (ExportError, FileNotFoundError, ValueError, csv.Error) as e:
+    except (ExportError, OSError, ValueError, csv.Error) as e:
         return _fail(str(e))
     page = args.out / "graph.html"
     try:

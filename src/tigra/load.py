@@ -55,12 +55,15 @@ def is_generic_org(name_norm: str) -> bool:
 
 def read_aliases(path) -> dict[str, str]:
     """CSV with columns variant,canonical -> {normalized variant: canonical display name}."""
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        return {
-            _normalize_name(row["variant"]): row["canonical"].strip()
-            for row in csv.DictReader(f)
-            if row.get("variant", "").strip() and row.get("canonical", "").strip()
-        }
+    try:
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            return {
+                _normalize_name(row["variant"]): row["canonical"].strip()
+                for row in csv.DictReader(f, restval="")  # a short row has empty fields, not None
+                if row.get("variant", "").strip() and row.get("canonical", "").strip()
+            }
+    except UnicodeDecodeError:
+        raise ValueError(f"{path} is not UTF-8 text.") from None
 
 
 def init_schema(con):
@@ -89,7 +92,7 @@ def _read_rows(text: str, first_column: str, name: str) -> list[dict]:
         lines = text.splitlines(keepends=True)
         for i, line in enumerate(lines):
             if (next(csv.reader([line]), None) or [""])[0].strip() == first_column:
-                return list(csv.DictReader(io.StringIO("".join(lines[i:]))))
+                return list(csv.DictReader(io.StringIO("".join(lines[i:])), restval=""))
     finally:
         csv.field_size_limit(previous)
     raise ValueError(f"{name}: header line starting with {first_column!r} not found.")
