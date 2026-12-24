@@ -176,6 +176,8 @@ DOMAINS = [
     ("Research & Academia", ["research", "researcher", "professor", "phd", "student", "lecturer", "scientist"]),
 ]
 OTHER_DOMAIN, UNKNOWN_DOMAIN = "Other", "Unknown"
+# Above this many contacts, betweenness is estimated from this many seeded source nodes: exact is too slow.
+BETWEENNESS_SOURCES = 500
 # A company is an investment firm if its name ends in "Capital" or "Capital Partners": not "Capital One".
 CAPITAL_FIRM = re.compile(r"\bcapital( partners)?$")
 
@@ -390,7 +392,8 @@ def build_model(con, *, seed: int = 42, role_k: int = 3, role_min: float = 0.35)
     parts = sorted((sorted(c) for c in parts if len(c) > 1), key=lambda c: (-len(c), c[0]))
     community = {pid: i for i, members in enumerate(parts) for pid in members}
     degree = nx.degree_centrality(G) if len(G) > 1 else {}
-    betweenness = nx.betweenness_centrality(G, weight="dist") if len(G) > 2 else {}
+    sources = BETWEENNESS_SOURCES if len(G) > BETWEENNESS_SOURCES else None  # None: exact
+    betweenness = nx.betweenness_centrality(G, k=sources, weight="dist", seed=seed) if len(G) > 2 else {}
     ranks = pagerank(G)
 
     org_name = {p[4]: p[5] for p in people if p[4]}

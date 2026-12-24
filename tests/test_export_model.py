@@ -9,6 +9,7 @@ import duckdb
 import pytest
 
 from tigra import cli
+from tigra import model as model_module
 from tigra.export import Export, ExportError
 from tigra.load import check_invariants, init_schema, load_export, read_aliases
 from tigra.model import build_model, classify_domain
@@ -335,6 +336,23 @@ def test_write_private_replaces_world_readable_file(tmp_path):
 def test_model_is_deterministic(loaded):
     con, _ = loaded
     assert json.dumps(build_model(con), sort_keys=True) == json.dumps(build_model(con), sort_keys=True)
+
+
+def test_betweenness_is_sampled_with_the_seed_only_above_the_size_limit(loaded, monkeypatch):
+    con, _ = loaded
+    calls = []
+    real = model_module.nx.betweenness_centrality
+
+    def spy(G, **kwargs):
+        calls.append((kwargs["k"], kwargs["seed"]))
+        return real(G, **kwargs)
+
+    monkeypatch.setattr(model_module.nx, "betweenness_centrality", spy)
+    build_model(con)
+    monkeypatch.setattr(model_module, "BETWEENNESS_SOURCES", 4)
+    first, second = build_model(con, seed=5), build_model(con, seed=5)
+    assert calls == [(None, 42), (4, 5), (4, 5)]  # exact for the 10 fixture contacts until the limit is lowered
+    assert first == second
 
 
 @pytest.mark.parametrize(
