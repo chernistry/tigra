@@ -25,14 +25,16 @@ LinkedIn's own help page: [Download your data](https://www.linkedin.com/help/lin
 
 **2. Download the ZIP.**
 Follow the link in that email and download the file.
-→ A file like `Basic_LinkedInDataExport_11-12-2026.zip` is in your Downloads folder. Leave it zipped.
+→ A file like `Basic_LinkedInDataExport_11-12-2026.zip` (the larger archive:
+`Complete_LinkedInDataExport_…`) is in your Downloads folder. Leave it zipped.
 
 **3. Run one command.**
-With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, paste this into a terminal
-(or type the first part and drag the ZIP onto the terminal window to fill in its path):
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Git](https://git-scm.com/downloads)
+installed, paste this into a terminal, with the path of your ZIP in place of `path/to/your-export.zip`
+(dragging the ZIP onto the terminal window fills in its path):
 
 ```bash
-uvx --from git+https://github.com/chernistry/tigra tigra build ~/Downloads/Basic_LinkedInDataExport_*.zip --open
+uvx --from git+https://github.com/chernistry/tigra tigra build path/to/your-export.zip --open
 ```
 
 → It prints something like `321 contacts · 10 communities · 70 you messaged · 2 connection bursts`
@@ -44,8 +46,8 @@ offline) and `graph.json` (the same data, for your own scripts).
 | View | Shows |
 |---|---|
 | Constellations | Communities of contacts who share employers or similar roles, coloured by group, field or cohort |
-| Companies | One hub per employer, sized by how many of your contacts work there |
-| Interaction | You in the centre; contacts you talk to most sit closest |
+| Companies | A hub for each employer shared by two or more of your contacts, sized by how many; placeholders such as "Stealth" or "Self-employed" get none |
+| Interaction | You in the centre; warmer contacts sit closer. Warmth counts messages each way, how recent the last one is, an invitation note, a shared employer, who starts conversations and how fast they reply |
 | Timeline | When you connected with each person, one lane per group |
 | Cohorts | Bursts of new connections (a conference, a new job), with the weeks your growth rate changed |
 
@@ -59,15 +61,18 @@ Search, filters, a date slider with growth playback, a sortable table and a deta
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/radar-dark.png">
-  <img alt="Interaction view: you in the centre, contacts you exchange messages with placed closer" src="docs/screenshots/radar-light.png">
+  <img alt="Interaction view: you in the centre, warmer contacts placed closer" src="docs/screenshots/radar-light.png">
 </picture>
 
 ## Privacy
 
 - Everything stays on your machine. The tool makes no network requests, and the page cannot make any
   either: its Content-Security-Policy blocks every outside connection.
-- The output files are readable by your user only. They contain your contacts' names, so keep them
-  private, and do not upload `graph.html` anywhere.
+- On macOS and Linux the output files are readable by your user only. On Windows the tool does not set
+  permissions: choose an `--out` folder that only your account can read.
+- The output files hold your contacts' names, employers, titles and profile links (the e-mail address
+  instead, where the export gives one and no profile link), so do not upload them anywhere. A `--db`
+  database also holds every e-mail address in the export's contact list; keep it private too.
 - Message and invitation text never reaches the output: only who, when, which way, and whether an
   invitation had a note.
 - Ties between your contacts are **inferred** (same employer, similar job title), not observed:
