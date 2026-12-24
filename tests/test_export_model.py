@@ -344,6 +344,15 @@ def test_model_is_deterministic(loaded):
         ("ML Engineer", "", "AI & Machine Learning"),
         ("Talent Partner", "", "Talent & Recruiting"),
         ("Product Owner", "", "Product & Design"),
+        # "capital", "identity" and "sourcing" alone say nothing about the field
+        ("Software Engineer", "Capital One", "Software Engineering"),
+        ("Brand Identity Designer", "", "Product & Design"),
+        ("Strategic Sourcing Manager", "", "Other"),
+        ("Partner", "Quillmark Capital", "VCs & Investors"),
+        ("Principal", "Quillmark Capital Partners", "VCs & Investors"),
+        ("Venture Capital Associate", "", "VCs & Investors"),
+        ("Identity and Access Management Lead", "", "Cyber Security"),
+        ("Technical Sourcer", "", "Talent & Recruiting"),
         ("", "", "Unknown"),
     ],
 )

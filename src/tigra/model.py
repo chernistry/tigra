@@ -64,7 +64,8 @@ STOPWORDS = frozenset(
 DOMAINS = [
     (
         "VCs & Investors",
-        ["venture", "capital", "investor", "investing", "angel", "general partner", "managing partner", "vc"],
+        # "capital" alone is no sign: see CAPITAL_FIRM
+        ["venture", "investor", "investing", "angel", "general partner", "managing partner", "vc"],
     ),
     (
         "Cyber Security",
@@ -77,7 +78,9 @@ DOMAINS = [
             "cybersecurity",
             "threat",
             "fraud",
-            "identity",
+            "identity access",  # "identity and access", stopwords removed
+            "digital identity",
+            "iam",
             "palo alto networks",
         ],
     ),
@@ -91,7 +94,7 @@ DOMAINS = [
             "hr",
             "human resources",
             "staffing",
-            "sourcing",
+            "sourcer",
             "people partner",
         ],
     ),
@@ -173,6 +176,8 @@ DOMAINS = [
     ("Research & Academia", ["research", "researcher", "professor", "phd", "student", "lecturer", "scientist"]),
 ]
 OTHER_DOMAIN, UNKNOWN_DOMAIN = "Other", "Unknown"
+# A company is an investment firm if its name ends in "Capital" or "Capital Partners": not "Capital One".
+CAPITAL_FIRM = re.compile(r"\bcapital( partners)?$")
 
 
 SYNONYMS = [(re.compile(r"\bco[\s-]?founder"), "founder"), (re.compile(r"\bvice[\s-]president\b"), "vp")]
@@ -190,6 +195,8 @@ def classify_domain(position: str, company: str) -> str:
     if not (position or company):
         return UNKNOWN_DOMAIN
     text = " " + " ".join(tokens(f"{position} {company}")) + " "
+    if CAPITAL_FIRM.search(" ".join(tokens(company))):
+        return DOMAINS[0][0]
     for domain, keywords in DOMAINS:
         if any(f" {k} " in text for k in keywords):
             return domain
