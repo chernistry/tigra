@@ -34,7 +34,7 @@ installed, paste this into a terminal, with the path of your ZIP in place of `pa
 (dragging the ZIP onto the terminal window fills in its path):
 
 ```bash
-uvx --from git+https://github.com/chernistry/tigra tigra build path/to/your-export.zip --open
+uvx --from git+https://github.com/chernistry/tigra@v0.1.0 tigra build path/to/your-export.zip --open
 ```
 
 → It prints something like `321 contacts · 10 communities · 70 you messaged · 2 connection bursts`
@@ -107,8 +107,7 @@ Tidewell Corp (Tidewell Holdings),Tidewell
   of 5,000 contacts (1.07 million inferred ties): the build took 8 minutes and 3.8 GB of memory on a busy
   Apple M1 Pro, and wrote a 109 MB `graph.html` that has not been tried in a browser. 1,000 contacts took
   34 seconds and gave a 5 MB page.
-- LinkedIn can change the export format. Tested with exports from November 2026, both the fast and the
-  larger archive.
+- LinkedIn can change the export format. The automated tests use synthetic exports only.
 
 ## Development
 
