@@ -19,7 +19,8 @@ You will get an answer within 7 days. Fixes are released as a patch version and 
   On Windows, use an output folder whose access permissions restrict it to your account.
 - Message and invitation text is never stored or written out: only who, which conversation, when, which way,
   and whether an invitation had a note.
-- The database that `--db` saves holds contacts' e-mail addresses where the export has them.
+- The database that `--db` saves holds contacts' e-mail addresses where the export has them. The graph
+  files hold one only for a contact without a profile link.
 
 A way to break any of these is a vulnerability. So is a crafted export that makes the page run code.
 

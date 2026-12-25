@@ -64,7 +64,7 @@ STOPWORDS = frozenset(
 DOMAINS = [
     (
         "VCs & Investors",
-        # "capital" alone is no sign: see CAPITAL_FIRM
+        # "capital" counts only in a company name: see CAPITAL_FIRM
         ["venture", "investor", "investing", "angel", "general partner", "managing partner", "vc"],
     ),
     (
@@ -178,8 +178,8 @@ DOMAINS = [
 OTHER_DOMAIN, UNKNOWN_DOMAIN = "Other", "Unknown"
 # Above this many contacts, betweenness is estimated from this many seeded source nodes: exact is too slow.
 BETWEENNESS_SOURCES = 500
-# A company is an investment firm if its name ends in "Capital" or "Capital Partners": not "Capital One".
-CAPITAL_FIRM = re.compile(r"\bcapital( partners)?$")
+# "Capital" in a company name marks an investment firm, except in "Capital One", the bank.
+CAPITAL_FIRM = re.compile(r"\bcapital\b(?! one\b)")
 
 
 SYNONYMS = [(re.compile(r"\bco[\s-]?founder"), "founder"), (re.compile(r"\bvice[\s-]president\b"), "vp")]
