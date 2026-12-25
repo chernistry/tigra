@@ -46,3 +46,10 @@ jobs:
           uv run tigra build out/export.zip --out out/b
           cmp out/a/graph.html out/b/graph.html
           cmp out/a/graph.json out/b/graph.json
+      - name: The wheel runs on its own
+        shell: bash
+        run: |
+          uv build --wheel --out-dir out/dist
+          cd out  # away from the checkout, so only what the wheel holds is used
+          uvx --from dist/*.whl tigra build export.zip --out from-wheel
+          cmp a/graph.html from-wheel/graph.html
